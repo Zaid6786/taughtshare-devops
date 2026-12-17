@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistantVolumeClaim 
+
+metadata: 
+  name: mysql-pvc
+  namespace: taughtshare
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassname: ""
+  resources: 
+    requests: 
+      storage: 1Gi

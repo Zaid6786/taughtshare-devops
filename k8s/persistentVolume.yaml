@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: persistantVolume
+
+metadata:
+  name: mysql-pv 
+  namespace: taughtshare
+
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: /mnt/mysql-data
+    type: DirectoryOrCreate
