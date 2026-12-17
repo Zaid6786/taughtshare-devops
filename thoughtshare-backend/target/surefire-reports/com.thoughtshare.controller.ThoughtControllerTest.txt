@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.thoughtshare.controller.ThoughtControllerTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.606 s - in com.thoughtshare.controller.ThoughtControllerTest
