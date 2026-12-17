@@ -1,0 +1,57 @@
+<article class="thought-card">
+  <div class="card-layout">
+    <div class="avatar" [style.background-color]="avatarColor()" aria-hidden="true">
+      {{ initials() }}
+    </div>
+
+    <div class="card-body">
+      <header class="card-header">
+        <div class="author-meta">
+          <span class="username">&#64;{{ thought().username }}</span>
+          <span class="dot" aria-hidden="true">&middot;</span>
+          <time
+            class="timestamp"
+            [attr.datetime]="thought().createdAt"
+            [title]="thought().createdAt | date: 'medium'"
+          >
+            {{ thought().createdAt | date: 'MMM d, y, h:mm a' }}
+          </time>
+        </div>
+
+        <button
+          type="button"
+          class="delete-btn"
+          (click)="onDelete()"
+          [disabled]="deleting()"
+          aria-label="Delete thought"
+          title="Delete thought"
+        >
+          @if (deleting()) {
+            <span class="delete-spinner" aria-hidden="true"></span>
+          } @else {
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
+          }
+        </button>
+      </header>
+
+      @if (thought().content) {
+        <p class="thought-content">{{ thought().content }}</p>
+      }
+
+      @if (resolvedImageUrl()) {
+        <div class="thought-media">
+          <img
+            [src]="resolvedImageUrl()"
+            [alt]="'Image attached by ' + thought().username"
+            loading="lazy"
+            class="thought-image"
+          />
+        </div>
+      }
+    </div>
+  </div>
+</article>

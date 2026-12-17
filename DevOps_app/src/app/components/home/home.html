@@ -1,0 +1,84 @@
+<div class="page-shell">
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a class="brand" href="/" aria-label="ThoughtShare Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.38-4.12-1.05L3 21l1.55-5.38A8.5 8.5 0 1 1 21 12Z" />
+          </svg>
+        </span>
+        <span class="brand-name">ThoughtShare</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <span class="nav-pill active">Home</span>
+        <button
+          type="button"
+          class="refresh-btn"
+          (click)="loadThoughts()"
+          [disabled]="loading()"
+          aria-label="Refresh feed"
+          title="Refresh feed"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            [class.spinning]="loading()"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </nav>
+
+      <div class="user-badge" [title]="'Signed in as ' + currentUser.displayName + ' (@' + currentUser.username + ')'">
+        <div class="user-avatar" aria-hidden="true">{{ userInitials }}</div>
+        <span class="user-label">&#64;{{ currentUser.username }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="feed-container">
+    <app-create-thought (thoughtCreated)="onThoughtCreated($event)" />
+
+    @if (feedError()) {
+      <div class="feed-error" role="alert">
+        <span>{{ feedError() }}</span>
+        <button type="button" class="retry-btn" (click)="loadThoughts()">Retry</button>
+      </div>
+    }
+
+    @if (loading() && thoughts().length === 0) {
+      <div class="feed-loading" role="status" aria-live="polite">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p>Loading thoughts...</p>
+      </div>
+    } @else if (!loading() && !feedError() && thoughts().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.38-4.12-1.05L3 21l1.55-5.38A8.5 8.5 0 1 1 21 12Z" />
+          </svg>
+        </div>
+        <h2>No thoughts yet</h2>
+        <p>Be the first to share what's on your mind.</p>
+      </div>
+    } @else {
+      <section class="feed-list" aria-label="Thought feed">
+        @for (item of thoughts(); track item.id) {
+          <app-thought-card
+            [thought]="item"
+            [deleting]="deletingId() === item.id"
+            (deleteRequested)="onDeleteRequested($event)"
+          />
+        }
+      </section>
+    }
+  </main>
+</div>

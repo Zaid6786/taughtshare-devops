@@ -1,0 +1,15 @@
+# Backend build & runtime
+thoughtshare-backend/target/
+thoughtshare-backend/uploads/
+uploads/
+
+# Frontend build & dependencies (backup rules for root repo)
+DevOps_app/node_modules/
+DevOps_app/dist/
+DevOps_app/.angular/
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,61 @@
+<section class="composer-card" aria-label="Share a thought">
+  <form [formGroup]="thoughtForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="composer-row">
+      <div class="avatar" aria-hidden="true">{{ userInitials }}</div>
+
+      <div class="composer-main">
+        <div class="composer-author">
+          <span class="author-name">{{ currentUser.displayName }}</span>
+          <span class="author-handle">&#64;{{ currentUser.username }}</span>
+        </div>
+
+        <textarea
+          formControlName="content"
+          rows="3"
+          class="thought-input"
+          placeholder="What's on your mind?"
+          aria-label="Thought content"
+          [attr.maxlength]="maxContentLength"
+        ></textarea>
+
+        <app-image-upload
+          [disabled]="submitting()"
+          [resetCounter]="imageResetCounter()"
+          (imageSelected)="onImageSelected($event)"
+          (validationError)="onImageValidationError($event)"
+        />
+
+        @if (submitError()) {
+          <div class="feedback feedback-error" role="alert">
+            {{ submitError() }}
+          </div>
+        }
+
+        @if (submitSuccess()) {
+          <div class="feedback feedback-success" role="status">
+            {{ submitSuccess() }}
+          </div>
+        }
+
+        <div class="composer-footer">
+          <span
+            class="char-counter"
+            [class.near-limit]="contentLength() >= 900 && contentLength() <= maxContentLength"
+            [class.over-limit]="contentLength() > maxContentLength"
+          >
+            {{ contentLength() }} / {{ maxContentLength }}
+          </span>
+
+          <button type="submit" class="post-btn" [disabled]="!canSubmit">
+            @if (submitting()) {
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span>Posting...</span>
+            } @else {
+              <span>Post</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</section>
