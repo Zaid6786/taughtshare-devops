@@ -1,46 +1,60 @@
 apiVersion: apps/v1
 kind: Deployment
-
-metadata: 
+metadata:
   name: redis-deployment
   namespace: taughtshare
-  labels: 
+  labels:
     app: redis
-
 spec:
-  replicas: 1 
-  selector: 
+  replicas: 1
+  selector:
     matchLabels:
       app: redis
-  
   template:
-    metadata: 
+    metadata:
       name: redis
       labels:
         app: redis
-
     spec:
       containers:
         - name: redis
-          image: redis
+          image: redis:7.0.5-alpine
           ports:
             - containerPort: 6379
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            initialDelaySeconds: 15
+            periodSeconds: 15
           volumeMounts:
-            - name: mysql-storage
-              mountPath: /var/lib/redis/dump.rbd
+            - name: redis-storage
+              mountPath: /data
       volumes:
-        - name: mysql-storage
-          persistantVolumeClaim:
-            className: mysql-pvc
+        - name: redis-storage
+          emptyDir: {}
 
 ---
 apiVersion: v1
-kind: Service 
-
-metadata: 
+kind: Service
+metadata:
   name: redis-service
   namespace: taughtshare
-
 spec:
   selector:
     app: redis
@@ -48,4 +62,3 @@ spec:
     - port: 6379
       targetPort: 6379
       protocol: TCP
-  

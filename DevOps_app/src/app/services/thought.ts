@@ -4,10 +4,22 @@ import { catchError, Observable, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CreateThoughtPayload, ThoughtItem, UserIdentity } from '../models/thought.model';
 
+interface RuntimeEnvWindow {
+  __THOUGHTSHARE_ENV__?: {
+    apiBaseUrl?: string;
+  };
+}
+
 @Service()
 export class Thought {
   private readonly http = inject(HttpClient);
-  private readonly apiBaseUrl = environment.apiBaseUrl.replace(/\/+$/, '');
+  private readonly apiBaseUrl = this.resolveApiBaseUrl();
+
+  private resolveApiBaseUrl(): string {
+    const runtimeUrl = (globalThis as unknown as RuntimeEnvWindow).__THOUGHTSHARE_ENV__?.apiBaseUrl;
+    const rawUrl = (runtimeUrl || environment.apiBaseUrl).trim();
+    return rawUrl.replace(/\/+$/, '');
+  }
 
   getCurrentUser(): UserIdentity {
     return environment.defaultUser;

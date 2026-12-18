@@ -15,8 +15,21 @@ public class CorsConfig implements WebMvcConfigurer {
     public CorsConfig(@Value("${app.cors.allowed-origins:http://localhost:4200}") String allowedOriginsProperty) {
         this.allowedOrigins = Arrays.stream(allowedOriginsProperty.split(","))
                 .map(String::trim)
+                .map(CorsConfig::stripQuotesAndTrailingSlash)
                 .filter(origin -> !origin.isEmpty())
                 .toArray(String[]::new);
+    }
+
+    private static String stripQuotesAndTrailingSlash(String origin) {
+        String cleaned = origin;
+        if ((cleaned.startsWith("\"") && cleaned.endsWith("\""))
+                || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+            cleaned = cleaned.substring(1, cleaned.length() - 1).trim();
+        }
+        while (cleaned.endsWith("/")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 1);
+        }
+        return cleaned;
     }
 
     @Override

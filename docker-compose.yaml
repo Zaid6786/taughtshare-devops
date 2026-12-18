@@ -5,39 +5,53 @@ services:
     container_name: mysql
     image: mysql:latest
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-your_mysql_password}
       MYSQL_DATABASE: taughtshare
     volumes:
-      - ./backend/data:/var/lib/mysql
+      - ./thoughtshare-backend/data:/var/lib/mysql
     ports:
       - "3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   backend:
     container_name: backend
-    build: ./backend
+    build: ./thoughtshare-backend
     env_file:
-      - ./backend/.env.docker
+      - ./thoughtshare-backend/.env.docker
+    environment:
+      APP_UPLOAD_DIR: /app/uploads
+    volumes:
+      - ./thoughtshare-backend/uploads:/app/uploads
     ports:
       - "31100:8080"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
 
   frontend:
     container_name: frontend
-    build: ./frontend
+    build: ./DevOps_app
     env_file:
-      - ./frontend/.env.docker
+      - ./DevOps_app/.env.docker
+    environment:
+      PORT: 5173
+      BACKEND_URL: http://backend:8080
     ports:
       - "5173:5173"
+    depends_on:
+      - backend
 
   redis:
-    container_name: redis-service 
+    container_name: redis-service
     restart: unless-stopped
     image: redis:7.0.5-alpine
     expose:
       - 6379
     depends_on:
-      - mysql
-
-volumes:
-  data: 
+      mysql:
+        condition: service_healthy

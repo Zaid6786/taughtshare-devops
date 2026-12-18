@@ -1,42 +1,72 @@
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
-  name: backend-development 
+  name: backend-development
   namespace: taughtshare
   labels:
     app: backend
-  
 spec:
-  replicas: 1 
+  replicas: 1
   selector:
     matchLabels:
       app: backend
-  template: 
-    metadata: 
+  template:
+    metadata:
       name: backend
-      labels: 
+      labels:
         app: backend
     spec:
       containers:
         - name: backend
-          image: #fill docker repo details to build image
+          image: taughtshare-backend-beta:latest
           ports:
             - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql-service:3306/taughtshare?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+            - name: SPRING_DATASOURCE_USERNAME
+              value: root
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: your_mysql_password
+            - name: APP_UPLOAD_DIR
+              value: /app/uploads
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          volumeMounts:
+            - name: backend-uploads
+              mountPath: /app/uploads
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
+      volumes:
+        - name: backend-uploads
+          emptyDir: {}
 
 ---
 apiVersion: v1
 kind: Service
-
-metadata: 
-  name: backend-service 
+metadata:
+  name: backend-service
   namespace: taughtshare
-
 spec:
   type: NodePort
   selector:
     app: backend
-  ports: 
+  ports:
     - port: 8080
       targetPort: 8080
       protocol: TCP

@@ -1,37 +1,59 @@
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
   name: frontend-development
-  namesace: taughtshare
-  labels: 
+  namespace: taughtshare
+  labels:
     app: frontend
-
-template: 
-  name: frontend
-  selector: 
-    matchLabels: 
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
       app: frontend
-  template: 
+  template:
     metadata:
       name: frontend
       labels:
         app: frontend
-      spec:
-        containers:
-          - name: frontend
-            image: #add frontend docker image
-            ports:
-              - containerPort: 5173 #node port
+    spec:
+      containers:
+        - name: frontend
+          image: taughtshare-frontend-beta:latest
+          ports:
+            - containerPort: 5173
+          env:
+            - name: PORT
+              value: "5173"
+            - name: VITE_API_PATH
+              value: ""
+            - name: BACKEND_URL
+              value: http://backend-service:8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /env.js
+              port: 5173
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /env.js
+              port: 5173
+            initialDelaySeconds: 20
+            periodSeconds: 15
 
 ---
 apiVersion: v1
-kind: service
-
+kind: Service
 metadata:
-  name: frontend-service 
+  name: frontend-service
   namespace: taughtshare
-
 spec:
   type: NodePort
   selector:
@@ -40,4 +62,4 @@ spec:
     - port: 5173
       targetPort: 5173
       protocol: TCP
-      containerPort: 31000
+      nodePort: 31000

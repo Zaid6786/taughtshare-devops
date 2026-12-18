@@ -1,7 +1,7 @@
 @Library('Shared') _
 pipeline {
     agent {label 'Node'}
-    
+
     parameters {
         string(name: 'FRONTEND_DOCKER_TAG', defaultValue: '', description: 'Frontend Docker tag of the image built by the CI job')
         string(name: 'BACKEND_DOCKER_TAG', defaultValue: '', description: 'Backend Docker tag of the image built by the CI job')
@@ -15,7 +15,7 @@ pipeline {
                 }
             }
         }
-        
+
         stage('Git: Code Checkout') {
             steps {
                 script{
@@ -23,36 +23,37 @@ pipeline {
                 }
             }
         }
-        
+
         stage('Verify: Docker Image Tags') {
             steps {
                 script{
+                    if (params.FRONTEND_DOCKER_TAG == '' || params.BACKEND_DOCKER_TAG == '') {
+                        error("FRONTEND_DOCKER_TAG and BACKEND_DOCKER_TAG must be provided")
+                    }
                     echo "FRONTEND_DOCKER_TAG: ${params.FRONTEND_DOCKER_TAG}"
                     echo "BACKEND_DOCKER_TAG: ${params.BACKEND_DOCKER_TAG}"
                 }
             }
         }
-        
-        
+
         stage("Update: Kubernetes manifests"){
             steps{
                 script{
                     dir('k8s'){
                         sh """
-                            sed -i -e s/taughtshare-backend-beta.*/taughtshare-backend-beta:${params.BACKEND_DOCKER_TAG}/g backend.yaml
+                            sed -i -e "s/taughtshare-backend-beta.*/taughtshare-backend-beta:${params.BACKEND_DOCKER_TAG}/g" backend.yaml
                         """
                     }
-                    
+
                     dir('k8s'){
                         sh """
-                            sed -i -e s/taughtshare-frontend-beta.*/taughtshare-frontend-beta:${params.FRONTEND_DOCKER_TAG}/g frontend.yaml
+                            sed -i -e "s/taughtshare-frontend-beta.*/taughtshare-frontend-beta:${params.FRONTEND_DOCKER_TAG}/g" frontend.yaml
                         """
                     }
-                    
                 }
             }
         }
-        
+
         stage("Git: Code update and push to GitHub"){
             steps{
                 script{
@@ -60,15 +61,21 @@ pipeline {
                         sh '''
                         echo "Checking repository status: "
                         git status
-                    
+
+                        git config user.name >/dev/null 2>&1 || git config user.name "Jenkins CI"
+                        git config user.email >/dev/null 2>&1 || git config user.email "jenkins@taughtshare.local"
+
                         echo "Adding changes to git: "
                         git add .
-                        
+
                         echo "Commiting changes: "
-                        git commit -m "Updated environment variables"
-                        
-                        echo "Pushing changes to github: "
-                        git push https://github.com/Zaid6786/taughtshare-devops.git main
+                        if git diff --cached --quiet; then
+                            echo "No changes to commit."
+                        else
+                            git commit -m "Updated environment variables"
+                            echo "Pushing changes to github: "
+                            git push https://github.com/Zaid6786/taughtshare-devops.git main
+                        fi
                     '''
                     }
                 }

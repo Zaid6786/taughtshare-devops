@@ -1,6 +1,7 @@
 # Backend build & runtime
 thoughtshare-backend/target/
 thoughtshare-backend/uploads/
+thoughtshare-backend/data/
 uploads/
 
 # Frontend build & dependencies (backup rules for root repo)

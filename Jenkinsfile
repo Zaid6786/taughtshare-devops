@@ -20,7 +20,7 @@ pipeline {
                     if (params.FRONTEND_DOCKER_TAG == '' || params.BACKEND_DOCKER_TAG == ''){
                         error("FRONTEND_DOCKER_TAG and BACKEND_DOCKER_TAG must be provided")
                     }
-                }   
+                }
             }
         }
 
@@ -98,10 +98,12 @@ pipeline {
 
         stage("Docker: Build Image"){
             steps{
-                scripts{
-                    dir('backend'){
-                        docker_build("taughtshare-backend-beta","$(params.BACKEND_DOCKER_TAG)","")
-                        docker_build("taughtshare-frontend-beta","$(params.FRONTEND_DOCKER_TAG)","")
+                script{
+                    dir('thoughtshare-backend'){
+                        docker_build("taughtshare-backend-beta","${params.BACKEND_DOCKER_TAG}","")
+                    }
+                    dir('DevOps_app'){
+                        docker_build("taughtshare-frontend-beta","${params.FRONTEND_DOCKER_TAG}","")
                     }
                 }
             }
@@ -110,7 +112,7 @@ pipeline {
 
     post{
         success{
-            archiveArtifacts artifacts: '*.xml', followSymlinks: false
+            archiveArtifacts artifacts: '*.xml,thoughtshare-backend/target/surefire-reports/*.xml', allowEmptyArchive: true, followSymlinks: false
             build job: "taughtshare-CD", parameters: [ // It will be triggering a new job if it is successfully build (in my case I kept job name as taughtshare-CD)
                 string(name: 'FRONTEND_DOCKER_TAG', value: "${params.FRONTEND_DOCKER_TAG}"),
                 string(name: 'BACKEND_DOCKER_TAG', value: "${params.BACKEND_DOCKER_TAG}")

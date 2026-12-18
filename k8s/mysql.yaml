@@ -1,16 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
-  name: mysql-deployment 
+  name: mysql-deployment
   namespace: taughtshare
-  labels: 
+  labels:
     app: mysql
-
 spec:
   replicas: 1
   selector:
-    matchLabels: 
+    matchLabels:
       app: mysql
   template:
     metadata:
@@ -20,29 +18,49 @@ spec:
     spec:
       containers:
         - name: mysql
-          image: mysql
+          image: mysql:8.0
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: your_mysql_password
+            - name: MYSQL_DATABASE
+              value: taughtshare
           ports:
-            containerPort: 3306
+            - containerPort: 3306
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 30
+            periodSeconds: 15
           volumeMounts:
             - name: mysql-storage
               mountPath: /var/lib/mysql
       volumes:
         - name: mysql-storage
-          persistantVolumeClaim:
-            claimName: mysql-pvc 
+          persistentVolumeClaim:
+            claimName: mysql-pvc
 
 ---
 apiVersion: v1
-kind: service
-
+kind: Service
 metadata:
   name: mysql-service
   namespace: taughtshare
-
 spec:
-  selector: 
+  selector:
     app: mysql
   ports:
     - port: 3306
       targetPort: 3306
-      protocol: TCP 
+      protocol: TCP
