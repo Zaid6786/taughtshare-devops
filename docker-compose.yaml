@@ -3,7 +3,7 @@ version: "3.8"
 services:
   mysql:
     container_name: mysql
-    image: mysql:latest
+    image: mysql:8.0.41
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-your_mysql_password}
       MYSQL_DATABASE: thoughtshare

@@ -1,4 +1,4 @@
-FROM mysql:latest
+FROM mysql:8.0.41
 
 WORKDIR /mysql
 

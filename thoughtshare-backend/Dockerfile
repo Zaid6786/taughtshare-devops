@@ -1,5 +1,5 @@
 # Stage 1: build backend
-FROM maven:3.9.9-eclipse-temurin-21 AS backend-builder
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS backend-builder
 
 WORKDIR /app
 
@@ -11,14 +11,18 @@ COPY src ./src
 RUN mvn -B clean package
 
 # Stage 2: runtime
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21.0.6_7-jre-alpine
 
 WORKDIR /app
 
-RUN mkdir -p /app/uploads
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
+    && mkdir -p /app/uploads \
+    && chown -R appuser:appgroup /app
 
-COPY --from=backend-builder /app/target/thoughtshare-backend-1.0.0.jar app.jar
-COPY .env.docker .env
+COPY --from=backend-builder --chown=appuser:appgroup /app/target/thoughtshare-backend-1.0.0.jar app.jar
+COPY --chown=appuser:appgroup .env.docker .env
+
+USER appuser
 
 EXPOSE 8080
 
