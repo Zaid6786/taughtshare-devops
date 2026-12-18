@@ -35,7 +35,7 @@ pipeline {
         stage("Git: Code Checkout") {
             steps{
                 script{
-                    code_checkout("https://github.com/Zaid6786/taughtshare-devops.git", "main")
+                    code_checkout("https://github.com/Zaid6786/thoughtshare-devops.git", "main")
                 }
             }
         }

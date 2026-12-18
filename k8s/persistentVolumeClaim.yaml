@@ -3,7 +3,7 @@ kind: PersistentVolumeClaim
 
 metadata:
   name: mysql-pvc
-  namespace: taughtshare
+  namespace: thoughtshare
 
 spec:
   accessModes:

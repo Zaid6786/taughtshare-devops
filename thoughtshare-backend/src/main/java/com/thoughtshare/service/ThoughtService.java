@@ -6,6 +6,9 @@ import com.thoughtshare.entity.Thought;
 import com.thoughtshare.exception.BadRequestException;
 import com.thoughtshare.exception.ResourceNotFoundException;
 import com.thoughtshare.repository.ThoughtRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +27,7 @@ public class ThoughtService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "thoughts", allEntries = true)
     public ThoughtResponse createThought(ThoughtRequest request) {
         String trimmedUsername = request.getUsername() != null ? request.getUsername().trim() : "";
         if (trimmedUsername.isEmpty()) {
@@ -55,6 +59,7 @@ public class ThoughtService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "thoughts", key = "'all'")
     public List<ThoughtResponse> getAllThoughts() {
         return thoughtRepository.findAllByOrderByCreatedAtDescIdDesc()
                 .stream()
@@ -63,6 +68,7 @@ public class ThoughtService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "thought", key = "#id")
     public ThoughtResponse getThoughtById(Long id) {
         Thought thought = thoughtRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Thought not found with id: " + id));
@@ -70,6 +76,10 @@ public class ThoughtService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "thoughts", allEntries = true),
+            @CacheEvict(cacheNames = "thought", key = "#id")
+    })
     public void deleteThought(Long id) {
         Thought thought = thoughtRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Thought not found with id: " + id));

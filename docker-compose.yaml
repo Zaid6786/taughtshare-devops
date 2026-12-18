@@ -6,7 +6,7 @@ services:
     image: mysql:latest
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-your_mysql_password}
-      MYSQL_DATABASE: taughtshare
+      MYSQL_DATABASE: thoughtshare
     volumes:
       - ./thoughtshare-backend/data:/var/lib/mysql
     ports:
