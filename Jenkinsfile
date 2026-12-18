@@ -96,6 +96,30 @@ pipeline {
             }
         }
 
+        stage("Automated Tests"){
+            parallel{
+                stage("Backend Unit Tests"){
+                    steps{
+                        script{
+                            dir("thoughtshare-backend"){
+                                sh "mvn -B test"
+                            }
+                        }
+                    }
+                }
+
+                stage("Frontend Build & Tests"){
+                    steps{
+                        script{
+                            dir("DevOps_app"){
+                                sh "npm ci --no-audit --no-fund && npm run build && npm test -- --watch=false"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         stage("Docker: Build Image"){
             steps{
                 script{

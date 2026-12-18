@@ -54,6 +54,20 @@ pipeline {
             }
         }
 
+        stage("Validate: Kubernetes manifests"){
+            steps{
+                script{
+                    dir('k8s'){
+                        sh """
+                            grep -q "taughtshare-backend-beta:${params.BACKEND_DOCKER_TAG}" backend.yaml
+                            grep -q "taughtshare-frontend-beta:${params.FRONTEND_DOCKER_TAG}" frontend.yaml
+                            python3 -c "import glob, yaml; [list(yaml.safe_load_all(open(f))) for f in sorted(glob.glob('*.yaml'))]"
+                        """
+                    }
+                }
+            }
+        }
+
         stage("Git: Code update and push to GitHub"){
             steps{
                 script{
